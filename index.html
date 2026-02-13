@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crypto Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface-hover: #1a1a1a;
+    --border: #ffffff0f;
+    --border-hover: #ffffff1a;
+    --text: #fafafa;
+    --text-secondary: #a1a1aa;
+    --text-muted: #52525b;
+    --accent: #ffffff;
+    --green: #22c55e;
+    --green-bg: #22c55e15;
+    --red: #ef4444;
+    --red-bg: #ef444415;
+    --blue: #3b82f6;
+    --blue-bg: #3b82f615;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Nav */
+  nav {
+    border-bottom: 1px solid var(--border);
+    padding: 16px 0;
+    backdrop-filter: blur(20px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #0a0a0aee;
+  }
+  nav .inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-icon {
+    width: 24px;
+    height: 24px;
+    background: linear-gradient(135deg, var(--green), var(--blue));
+    border-radius: 6px;
+  }
+  .badge {
+    font-size: 0.65rem;
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .container { max-width: 1000px; margin: 0 auto; padding: 40px 24px; }
+
+  /* Summary Cards */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 40px;
+  }
+  @media (max-width: 700px) {
+    .summary { grid-template-columns: repeat(2, 1fr); }
+  }
+  .stat {
+    background: var(--surface);
+    padding: 24px;
+    transition: background 0.2s;
+  }
+  .stat:hover { background: var(--surface-hover); }
+  .stat .label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .stat .value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .stat .sub {
+    font-size: 0.75rem;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  /* Form */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 32px;
+  }
+  .form-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .form-header h2 {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 12px;
+    align-items: end;
+  }
+  @media (max-width: 700px) {
+    .form-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .field label {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: #ffffff30;
+  }
+  .field input::placeholder { color: var(--text-muted); }
+  .btn-row { display: flex; gap: 8px; margin-top: 16px; }
+  .btn {
+    padding: 10px 24px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--border-hover); color: var(--text); }
+
+  /* Table */
+  .table-wrapper {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .table-header h3 {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .entry-count {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background: var(--bg);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    padding: 10px 20px;
+    text-align: left;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  th:last-child { text-align: right; }
+  td {
+    padding: 14px 20px;
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+  }
+  td:last-child { text-align: right; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface-hover); }
+  .date-cell { color: var(--text-secondary); font-weight: 500; }
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+  .empty-state .icon { font-size: 2rem; margin-bottom: 12px; opacity: 0.5; }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+  .pill-green { background: var(--green-bg); color: var(--green); }
+  .pill-red { background: var(--red-bg); color: var(--red); }
+  .pill-neutral { color: var(--text-secondary); }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .delete-btn:hover { color: var(--red); background: var(--red-bg); }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 40px 24px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <div class="logo">
+      <div class="logo-icon"></div>
+      Crypto Tracker
+    </div>
+    <span class="badge">v1.0</span>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="summary">
+    <div class="stat">
+      <div class="label">Total PnL</div>
+      <div class="value" id="totalPnl">$0.00</div>
+      <div class="sub" id="pnlSub">&nbsp;</div>
+    </div>
+    <div class="stat">
+      <div class="label">Total Spent</div>
+      <div class="value" id="totalSpent">$0.00</div>
+      <div class="sub" style="color:var(--text-muted)" id="spentSub">&nbsp;</div>
+    </div>
+    <div class="stat">
+      <div class="label">Offwired to Bank</div>
+      <div class="value" id="totalOffwired">$0.00</div>
+      <div class="sub" style="color:var(--text-muted)" id="offwiredSub">&nbsp;</div>
+    </div>
+    <div class="stat">
+      <div class="label">Net Position</div>
+      <div class="value" id="netPosition">$0.00</div>
+      <div class="sub" id="netSub">&nbsp;</div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-header">
+      <h2>New Entry</h2>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="entryDate">
+      </div>
+      <div class="field">
+        <label>PnL</label>
+        <input type="number" step="0.01" id="entryPnl" placeholder="0.00">
+      </div>
+      <div class="field">
+        <label>Spent</label>
+        <input type="number" step="0.01" id="entrySpent" placeholder="0.00" min="0">
+      </div>
+      <div class="field">
+        <label>Offwired</label>
+        <input type="number" step="0.01" id="entryOffwired" placeholder="0.00" min="0">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="addEntry()">Add Entry</button>
+      <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <div class="table-header">
+      <h3>History</h3>
+      <span class="entry-count" id="entryCount">0 entries</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>PnL</th>
+          <th>Spent</th>
+          <th>Offwired</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="entriesBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<footer>Crypto Tracker — Your data stays in your browser.</footer>
+
+<script>
+  const STORAGE_KEY = 'crypto_tracker_entries';
+  const getEntries = () => JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  const saveEntries = e => localStorage.setItem(STORAGE_KEY, JSON.stringify(e));
+
+  function fmt(n) {
+    const s = n < 0 ? '-' : '';
+    return s + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function render() {
+    const entries = getEntries().sort((a, b) => b.date.localeCompare(a.date));
+    const tbody = document.getElementById('entriesBody');
+    const count = document.getElementById('entryCount');
+    count.textContent = entries.length + (entries.length === 1 ? ' entry' : ' entries');
+
+    if (!entries.length) {
+      tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="icon">📊</div>No entries yet.<br>Add your first day above.</div></td></tr>`;
+    } else {
+      tbody.innerHTML = entries.map(e => {
+        const pnlClass = e.pnl > 0 ? 'pill-green' : e.pnl < 0 ? 'pill-red' : 'pill-neutral';
+        const dateObj = new Date(e.date + 'T12:00:00');
+        const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        return `<tr>
+          <td class="date-cell">${dateStr}</td>
+          <td><span class="pill ${pnlClass}">${fmt(e.pnl)}</span></td>
+          <td>${fmt(e.spent)}</td>
+          <td>${fmt(e.offwired)}</td>
+          <td><button class="delete-btn" onclick="deleteEntry('${e.date}')">Remove</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    const t = entries.reduce((a, e) => ({
+      pnl: a.pnl + e.pnl, spent: a.spent + e.spent, offwired: a.offwired + e.offwired
+    }), { pnl: 0, spent: 0, offwired: 0 });
+    const net = t.pnl - t.spent + t.offwired;
+
+    const tp = document.getElementById('totalPnl');
+    tp.textContent = fmt(t.pnl);
+    tp.style.color = t.pnl > 0 ? 'var(--green)' : t.pnl < 0 ? 'var(--red)' : '';
+
+    document.getElementById('totalSpent').textContent = fmt(t.spent);
+    document.getElementById('totalOffwired').textContent = fmt(t.offwired);
+
+    const np = document.getElementById('netPosition');
+    np.textContent = fmt(net);
+    np.style.color = net > 0 ? 'var(--green)' : net < 0 ? 'var(--red)' : '';
+
+    // Subs
+    const days = entries.length;
+    if (days > 0) {
+      document.getElementById('pnlSub').textContent = `Avg ${fmt(t.pnl / days)}/day`;
+      document.getElementById('pnlSub').style.color = t.pnl > 0 ? 'var(--green)' : t.pnl < 0 ? 'var(--red)' : 'var(--text-muted)';
+      document.getElementById('spentSub').textContent = `Avg ${fmt(t.spent / days)}/day`;
+      document.getElementById('offwiredSub').textContent = `${days} day${days > 1 ? 's' : ''} tracked`;
+      document.getElementById('netSub').textContent = net > 0 ? '↑ Profitable' : net < 0 ? '↓ Net loss' : 'Break even';
+      document.getElementById('netSub').style.color = net > 0 ? 'var(--green)' : net < 0 ? 'var(--red)' : 'var(--text-muted)';
+    }
+  }
+
+  function addEntry() {
+    const date = document.getElementById('entryDate').value;
+    const pnl = parseFloat(document.getElementById('entryPnl').value);
+    const spent = parseFloat(document.getElementById('entrySpent').value) || 0;
+    const offwired = parseFloat(document.getElementById('entryOffwired').value) || 0;
+    if (!date) return alert('Pick a date');
+    if (isNaN(pnl)) return alert('Enter PnL');
+    const entries = getEntries();
+    const idx = entries.findIndex(e => e.date === date);
+    if (idx >= 0) {
+      if (!confirm('Overwrite entry for ' + date + '?')) return;
+      entries[idx] = { date, pnl, spent, offwired };
+    } else {
+      entries.push({ date, pnl, spent, offwired });
+    }
+    saveEntries(entries);
+    clearForm();
+    render();
+  }
+
+  function deleteEntry(date) {
+    if (!confirm('Delete entry for ' + date + '?')) return;
+    saveEntries(getEntries().filter(e => e.date !== date));
+    render();
+  }
+
+  function clearForm() {
+    document.getElementById('entryPnl').value = '';
+    document.getElementById('entrySpent').value = '';
+    document.getElementById('entryOffwired').value = '';
+  }
+
+  document.getElementById('entryDate').valueAsDate = new Date();
+  render();
+</script>
+</body>
+</html>
